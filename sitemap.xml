@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.filfix.co.uk/</loc>
-  </url>
-</urlset> 
+  <url><loc>https://www.filfix.co.uk/</loc></url>
+  <url><loc>https://www.filfix.co.uk/plumbing.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/carpentry.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/electrical-jobs.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/kitchen-fitting.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/bathroom-fitting.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/smart-home.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/furniture-assembly.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/odd-jobs.html</loc></url>
+  <url><loc>https://www.filfix.co.uk/property-maintenance.html</loc></url>
+</urlset>

@@ -1,1 +1,3 @@
-
+User-agent: *
+Allow: /
+Sitemap: https://www.filfix.co.uk/sitemap.xml
