@@ -372,8 +372,8 @@
 <div class="field full"><label for="message">Tell me a little about the job *</label><textarea id="message" name="message" placeholder="What needs doing? Where is the property?" required=""></textarea></div>
 </div>
 <button class="btn" type="submit">Send enquiry <span>↗</span></button>
+<p id="quoteStatus" role="status" aria-live="polite" tabindex="-1" hidden></p>
 <div class="form-help">Your enquiry is processed by Formspree and sent to Fil Fix Handyman. Please share only the details needed for your job.</div>
-<p id="quoteStatus" role="status" aria-live="polite" hidden></p>
 </form>
 </div>
 </section>
@@ -388,7 +388,14 @@
       const button = form.querySelector('[type="submit"]');
       const status = document.getElementById('quoteStatus');
       let pending = false;
-      function report(text) { status.hidden = false; status.textContent = text; }
+      function report(text) { status.hidden = false; status.style.cssText = ''; status.textContent = text; }
+      form.addEventListener('input', () => {
+        if (status.textContent === 'Your enquiry has been sent.') {
+          status.hidden = true;
+          status.style.cssText = '';
+          status.textContent = '';
+        }
+      });
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (pending) return;
@@ -407,7 +414,9 @@
           const result = await response.json();
           if (!response.ok || result.ok !== true) throw new Error('Submission not confirmed');
           form.reset();
-          report('Thanks, your enquiry has been sent.');
+          report('Your enquiry has been sent.');
+          status.style.cssText = 'display:block; padding:12px 14px; margin:12px 0; border:1px solid #227440; border-radius:8px; background:#effaf2; color:#18542c; font-weight:700;';
+          status.focus();
         } catch (error) {
           report('We couldn’t confirm that your enquiry was sent. Please try again or send your message on WhatsApp.');
         } finally {
