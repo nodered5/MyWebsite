@@ -362,8 +362,8 @@
 <div class="contact-line"><i>⌖</i><span><small>SERVICE AREA</small><strong>Guildford, Surrey &amp; surrounding areas</strong></span></div>
 </div>
 </div>
-<form class="contact-form" id="quoteForm">
-<h3>Request a free quote</h3><p>Fill in the details below and your email app will open with your enquiry ready to send.</p>
+<form class="contact-form" id="quoteForm" action="https://formspree.io/f/xpprjeoy" method="post">
+<h3>Request a free quote</h3><p>Tell me what needs doing and send your enquiry here. No email app needed.</p>
 <div class="form-grid">
 <div class="field"><label for="name">Your name *</label><input id="name" name="name" placeholder="Name" required=""/></div>
 <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" placeholder="Your number" type="tel"/></div>
@@ -371,8 +371,9 @@
 <div class="field full"><label for="service">What do you need help with?</label><select id="service" name="service"><option value="">Choose a service</option><option>Plumbing &amp; Heating</option><option>Carpentry</option><option>Electrical Jobs</option><option>Kitchen Fitting</option><option>Bathroom Fitting</option><option>Smart Home Upgrade</option><option>Flatpack Assembly</option><option>Odd Jobs</option><option>Other</option></select></div>
 <div class="field full"><label for="message">Tell me a little about the job *</label><textarea id="message" name="message" placeholder="What needs doing? Where is the property?" required=""></textarea></div>
 </div>
-<button class="btn" type="submit">Send email <span>↗</span></button>
-<div class="form-help">This form opens your email app; it does not upload or store your details on this website.</div>
+<button class="btn" type="submit">Send enquiry <span>↗</span></button>
+<div class="form-help">Your enquiry is processed by Formspree and sent to Fil Fix Handyman. Please share only the details needed for your job.</div>
+<p id="quoteStatus" role="status" aria-live="polite" hidden></p>
 </form>
 </div>
 </section>
@@ -382,7 +383,40 @@
     function toggleMenu(){const n=document.getElementById('navlinks');const b=document.querySelector('.menu');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
     function closeMenu(){document.getElementById('navlinks').classList.remove('open');document.querySelector('.menu').setAttribute('aria-expanded','false')}
     document.getElementById('year').textContent=new Date().getFullYear();
-    document.getElementById('quoteForm').addEventListener('submit',function(e){e.preventDefault();const f=new FormData(this);const subject=encodeURIComponent('Website enquiry - Fil Fix Handyman');const body=encodeURIComponent('Name: '+f.get('name')+'\nPhone: '+(f.get('phone')||'Not provided')+'\nEmail: '+f.get('email')+'\nService: '+(f.get('service')||'Not specified')+'\n\nJob details:\n'+f.get('message'));window.location.href='mailto:info@filfix.co.uk?subject='+subject+'&body='+body;});
+    (() => {
+      const form = document.getElementById('quoteForm');
+      const button = form.querySelector('[type="submit"]');
+      const status = document.getElementById('quoteStatus');
+      let pending = false;
+      function report(text) { status.hidden = false; status.textContent = text; }
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending) return;
+        pending = true;
+        button.disabled = true;
+        report('Sending your enquiry…');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: new FormData(form),
+            signal: controller.signal
+          });
+          const result = await response.json();
+          if (!response.ok || result.ok !== true) throw new Error('Submission not confirmed');
+          form.reset();
+          report('Thanks, your enquiry has been sent.');
+        } catch (error) {
+          report('We couldn’t confirm that your enquiry was sent. Please try again or send your message on WhatsApp.');
+        } finally {
+          clearTimeout(timer);
+          pending = false;
+          button.disabled = false;
+        }
+      });
+    })();
   </script>
 <a aria-label="Message Fil Fix Handyman on WhatsApp" class="whatsapp-float" href="https://wa.me/447414571338" rel="noopener" target="_blank">◉ WhatsApp</a>
 <dialog class="home-image-dialog" aria-label="Enlarged home improvement photograph"><button type="button">Close</button><img alt=""></dialog>
